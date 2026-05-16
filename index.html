@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Which Bible Character Are You? | Zion Prayer House AMALAPURAM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Inter:wght@400;500;600&amp;display=swap');
+    body {
+      font-family: 'Inter', system_ui, sans-serif;
+      background: linear-gradient(rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.95)),
+                  url('images/background.jpg') center/cover no-repeat fixed;
+    }
+    .heading-font { font-family: 'Playfair Display', Georgia, serif; }
+    .quiz-container {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .option {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .option:hover {
+      transform: translateY(-3px);
+      border-color: #d4af37;
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2);
+    }
+    .character-img {
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .jesus-result {
+      animation: divineGlow 2s ease-in-out infinite;
+      border: 2px solid #facc15;
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.3);
+    }
+    @keyframes divineGlow {
+      0%, 100% { box-shadow: 0 0 30px rgba(250, 204, 21, 0.3); }
+      50% { box-shadow: 0 0 50px rgba(250, 204, 21, 0.6); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-3xl w-full">
+    <!-- Header (PRESERVED) -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-3 mb-4">
+        <div class="w-3 h-3 bg-amber-400 rounded-full"></div>
+        <span class="text-amber-400 font-semibold tracking-[3px] text-sm">ZION PRAYER HOUSE • AMALAPURAM</span>
+        <div class="w-3 h-3 bg-amber-400 rounded-full"></div>
+      </div>
+      <h1 class="heading-font text-5xl md:text-6xl font-bold text-white tracking-tight">Which Bible Character<br>Are You?</h1>
+      <p class="text-white/70 mt-3 text-xl">Discover your spiritual twin through 10 powerful questions</p>
+    </div>
+    <div class="quiz-container rounded-3xl shadow-2xl overflow-hidden border border-white/10">
+      <!-- Progress (PRESERVED) -->
+      <div class="px-8 pt-8 pb-4 bg-white/5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-sm font-medium text-white/60">Question <span id="current-q">1</span> of 10</div>
+          <div class="text-sm font-medium text-amber-400" id="progress-percent">10%</div>
+        </div>
+        <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-2 bg-gradient-to-r from-amber-400 to-yellow-400 transition-all duration-500 rounded-full" style="width: 10%"></div>
+        </div>
+      </div>
+      <!-- Questions (PRESERVED) -->
+      <div id="quiz-screen" class="p-8 md:p-10">
+        <div id="question-container"></div>
+      </div>
+      <!-- Result Screen (PRESERVED + Jesus Special) -->
+      <div id="result-screen" class="hidden p-8 md:p-10">
+        <div class="text-center">
+          <div class="mb-6">
+            <span class="inline-block px-4 py-1.5 bg-white/10 text-amber-400 text-sm font-semibold rounded-2xl tracking-wider">YOUR SPIRITUAL TWIN</span>
+          </div>
+          <h2 id="result-name" class="heading-font text-6xl font-bold text-white mb-2"></h2>
+          <p id="result-desc" class="text-white/80 max-w-md mx-auto text-lg"></p>
+          <div class="my-8 flex justify-center">
+            <img id="result-image" class="character-img w-64 h-64 object-cover rounded-3xl ring-8 ring-amber-400/20 shadow-2xl" alt="">
+          </div>
+          <div class="mb-8">
+            <div class="text-amber-400 font-bold text-lg mb-1">MATCH STRENGTH</div>
+            <div id="match-strength" class="text-6xl font-bold text-white"></div>
+          </div>
+          <div class="max-w-md mx-auto mb-8">
+            <div class="flex items-center justify-between mb-4 px-1">
+              <div class="font-semibold text-white/90">Your Top Matches</div>
+              <div class="text-xs text-white/50">BASED ON YOUR ANSWERS</div>
+            </div>
+            <div id="top-matches" class="space-y-2"></div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="restartQuiz()" class="px-8 py-4 bg-white text-slate-900 font-bold rounded-2xl hover:bg-amber-100 active:scale-[0.985] transition flex items-center justify-center gap-2">
+              <span>Take Quiz Again</span>
+            </button>
+            <button onclick="copyResult(this)" class="px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-2xl transition flex items-center justify-center gap-2 border border-white/20">
+              <span>Copy Result</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- SPECIAL JESUS RESULT SCREEN (UPDATED WITH JESUS IMAGE) -->
+      <div id="jesus-result-screen" class="hidden p-8 md:p-10">
+        <div class="text-center jesus-result rounded-3xl p-8 border border-yellow-400/50">
+          <div class="mb-4">
+            <span class="inline-block px-6 py-2 bg-yellow-400/10 text-yellow-400 text-sm font-bold tracking-[4px] rounded-2xl">DIVINE PATH • 0.0001%</span>
+          </div>
+          <h2 class="heading-font text-5xl md:text-6xl font-bold text-yellow-300 mb-4 tracking-tight">You Walked the Narrow Path</h2>
+          <p class="text-yellow-100/90 max-w-md mx-auto text-xl mb-6">This alignment is extraordinarily rare.<br>You carry a reflection few ever reach.</p>
+        
+          <div class="my-8 flex justify-center">
+            <img src="images/jesus.jpg" class="character-img w-64 h-64 object-cover rounded-3xl ring-8 ring-yellow-400/30 shadow-2xl" alt="Jesus Christ">
+          </div>
+          <div class="max-w-md mx-auto mb-8">
+            <p class="text-yellow-200/80 text-lg italic">"Enter through the narrow gate. For wide is the gate and broad is the road that leads to destruction..."</p>
+          </div>
+          <button onclick="restartQuiz()"
+                  class="px-10 py-4 bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-bold rounded-2xl transition flex items-center justify-center gap-2 mx-auto">
+            <span>Return to the Path</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-6 text-white/40 text-sm">Made with ❤️ for Zion Prayer House Amalapuram</div>
+  </div>
+<script>
+// ==================== 50 CHARACTERS (FULLY PRESERVED + LOCAL IMAGES) ====================
+const characters = {
+  "Abraham": { desc: "Father of faith. You walk boldly into the unknown trusting God's promises.", img: "images/abraham.jpg" },
+  "Moses": { desc: "Reluctant leader turned deliverer. God uses your obedience powerfully.", img: "images/moses.jpg" },
+  "David": { desc: "Man after God's own heart. Passionate worshipper and courageous warrior.", img: "images/david.jpg" },
+  "Paul": { desc: "Bold apostle. You turn past mistakes into powerful purpose for the Kingdom.", img: "images/paul.jpg" },
+  "Joseph": { desc: "Dreamer and forgiver. God elevates you from pit to palace.", img: "images/joseph.jpg" },
+  "Daniel": { desc: "Man of integrity. You stand faithful even in a lion's den.", img: "images/daniel.jpg" },
+  "Noah": { desc: "Obedient builder. You follow God when the world mocks you.", img: "images/noah.jpg" },
+  "Peter": { desc: "Bold but imperfect disciple. You love Jesus passionately.", img: "images/peter.jpg" },
+  "Joshua": { desc: "Faithful commander. You courageously claim God's promises.", img: "images/joshua.jpg" },
+  "Elijah": { desc: "Fiery prophet. You stand alone for the one true God.", img: "images/elijah.jpg" },
+  "Solomon": { desc: "Wise king. You seek God's wisdom above riches.", img: "images/solomon.jpg" },
+  "Samson": { desc: "Powerful but flawed. God still uses your strength.", img: "images/samson.jpg" },
+  "Gideon": { desc: "Reluctant warrior. God turns your weakness into victory.", img: "images/gideon.jpg" },
+  "John": { desc: "Beloved disciple. You rest close to Jesus' heart.", img: "images/john.jpg" },
+  "Caleb": { desc: "Wholehearted follower. You claim your mountain at any age.", img: "images/caleb.jpg" },
+  "Isaac": { desc: "Man of quiet faith. You walk in your father's blessing.", img: "images/isaac.jpg" },
+  "Timothy": { desc: "Young leader. You are mentored and grow in faith.", img: "images/timothy.jpg" },
+  "Barnabas": { desc: "Son of encouragement. You lift others up.", img: "images/barnabas.jpg" },
+  "Ezekiel": { desc: "Visionary prophet. You see God's glory in hard times.", img: "images/ezekiel.jpg" },
+  "Aaron": { desc: "First high priest. You serve God faithfully in worship and leadership.", img: "images/aaron.jpg" },
+  "Jacob": { desc: "Father of the twelve tribes. You wrestle with God and prevail.", img: "images/jacob.jpg" },
+  "Boaz": { desc: "Kinsman-redeemer. You show kindness and redeem the broken.", img: "images/boaz.jpg" },
+  "Job": { desc: "Man of suffering. You remain faithful through unimaginable loss.", img: "images/job.jpg" },
+  "Jeremiah": { desc: "Weeping prophet. You speak truth even when it's painful.", img: "images/jeremiah.jpg" },
+  "Nehemiah": { desc: "Rebuilder. You restore what was broken with prayer and action.", img: "images/nehemiah.jpg" },
+  "Jonah": { desc: "Reluctant prophet. God still uses you even when you run.", img: "images/jonah.jpg" },
+  "Matthew": { desc: "Tax collector turned apostle. Jesus transforms your life completely.", img: "images/matthew.jpg" },
+  "Andrew": { desc: "Apostle and brother of Peter. You bring people to Jesus.", img: "images/andrew.jpg" },
+  "James": { desc: "Son of Zebedee. You are willing to drink the cup of suffering.", img: "images/james.jpg" },
+  "Philip": { desc: "Apostle. You ask good questions and bring others to Christ.", img: "images/philip.jpg" },
+  "Sarah": { desc: "Woman of promise. You laugh at impossibilities and see God fulfill His word.", img: "images/sarah.jpg" },
+  "Miriam": { desc: "Prophetess and worship leader. You celebrate God's victories with song.", img: "images/miriam.jpg" },
+  "Esther": { desc: "Brave queen. You rise up 'for such a time as this' to save your people.", img: "images/esther.jpg" },
+  "Mary": { desc: "Humble servant of the Lord. You say 'Let it be done according to Your word.'", img: "images/mary.jpg" },
+  "Ruth": { desc: "Loyal daughter-in-law. Your faithfulness brings great blessing.", img: "images/ruth.jpg" },
+  "Deborah": { desc: "Wise judge and prophetess. You lead with courage and bring victory.", img: "images/deborah.jpg" },
+  "Hannah": { desc: "Woman of persistent prayer. Your tears turn into joyful answered prayer.", img: "images/hannah.jpg" },
+  "Rebekah": { desc: "Kind and decisive. You help fulfill God's plan for generations.", img: "images/rebekah.jpg" },
+  "Elizabeth": { desc: "Righteous woman. You rejoice in God's miraculous timing.", img: "images/elizabeth.jpg" },
+  "Martha": { desc: "Diligent servant. You show practical love for Jesus.", img: "images/martha.jpg" },
+  "Abigail": { desc: "Wise peacemaker. You prevent disaster with discernment.", img: "images/abigail.jpg" },
+  "Lydia": { desc: "Successful businesswoman. You open your home and heart to the Gospel.", img: "images/lydia.jpg" },
+  "Priscilla": { desc: "Tentmaker and teacher. You disciple others with excellence.", img: "images/priscilla.jpg" },
+  "Rachel": { desc: "Passionate and determined. You wait for God's timing.", img: "images/rachel.jpg" },
+  "Naomi": { desc: "Bitter to blessed. God restores your joy.", img: "images/naomi.jpg" },
+  "Mary Magdalene": { desc: "Devoted follower. Jesus transforms your life completely.", img: "images/mary-magdalene.jpg" },
+  "Anna": { desc: "Faithful prophetess. You wait decades for the Messiah with hope.", img: "images/anna.jpg" },
+  "Bathsheba": { desc: "Resilient queen. God redeems your story.", img: "images/bathsheba.jpg" },
+  "Eve": { desc: "First woman. Mother of all — learning through choices.", img: "images/eve.jpg" },
+  "Delilah": { desc: "You have strong influence, but must choose wisdom carefully.", img: "images/delilah.jpg" }
+};
+// ==================== 10 QUESTIONS (FULLY PRESERVED) ====================
+const questions = [
+  {
+    q: "When God calls you to something big and uncertain, how do you usually respond?",
+    a: [
+      { text: "Step out in bold faith without full clarity", scores: { "Abraham": 3, "Joshua": 2, "Peter": 1, "Caleb": 2, "Esther": 1 } },
+      { text: "Feel hesitant at first but eventually obey", scores: { "Moses": 3, "Gideon": 2, "Jonah": 1, "Noah": 2, "Rebekah": 1 } },
+      { text: "Ask for confirmation and signs", scores: { "Daniel": 3, "Gideon": 1, "Sarah": 2, "Anna": 1, "Timothy": 1 } },
+      { text: "Initially try to run from it", scores: { "Jonah": 2, "Jacob": 3, "Moses": 1, "Delilah": 1, "Rachel": 1 } }
+    ]
+  },
+  {
+    q: "How do you handle seasons of deep suffering or loss?",
+    a: [
+      { text: "Stay faithful and trust God through it", scores: { "Job": 3, "Joseph": 2, "Daniel": 1, "Naomi": 2, "Ezekiel": 1 } },
+      { text: "Worship even when it hurts", scores: { "David": 3, "Job": 1, "Paul": 2, "Miriam": 2, "Hannah": 1 } },
+      { text: "Keep serving others despite your pain", scores: { "Joseph": 2, "Ruth": 3, "Martha": 2, "Mary Magdalene": 1, "Boaz": 1 } },
+      { text: "Struggle but eventually submit", scores: { "Jeremiah": 3, "Jonah": 1, "Jacob": 2, "Eve": 2, "Bathsheba": 1 } }
+    ]
+  },
+  {
+    q: "What kind of leader or influencer are you naturally?",
+    a: [
+      { text: "Courageous and action-oriented", scores: { "Joshua": 3, "David": 2, "Deborah": 2, "Esther": 1, "James": 1 } },
+      { text: "Wise and strategic", scores: { "Solomon": 3, "Daniel": 2, "Abigail": 2, "Priscilla": 1, "Nehemiah": 1 } },
+      { text: "Encouraging and people-focused", scores: { "Barnabas": 3, "Lydia": 2, "Andrew": 2, "Aaron": 1, "Timothy": 1 } },
+      { text: "Restorative and rebuilding", scores: { "Nehemiah": 3, "Boaz": 2, "Joseph": 1, "Naomi": 1, "Martha": 1 } }
+    ]
+  },
+  {
+    q: "When facing fear or major challenges, your tendency is to...",
+    a: [
+      { text: "Face it boldly with faith", scores: { "David": 3, "Joshua": 2, "Esther": 2, "Caleb": 1, "Peter": 1 } },
+      { text: "Prepare wisely and act with courage", scores: { "Esther": 3, "Abigail": 2, "Nehemiah": 2, "Deborah": 1, "Solomon": 1 } },
+      { text: "Stand firm even when standing alone", scores: { "Elijah": 3, "Daniel": 2, "John": 2, "Jeremiah": 1, "Anna": 1 } },
+      { text: "Feel afraid but still move forward", scores: { "Peter": 3, "Gideon": 2, "Moses": 1, "James": 2, "Ruth": 1 } }
+    ]
+  },
+  {
+    q: "Your approach to prayer and intimacy with God is best described as...",
+    a: [
+      { text: "Persistent and emotional", scores: { "Hannah": 3, "David": 2, "Jacob": 1, "Mary Magdalene": 2, "Rachel": 1 } },
+      { text: "Surrendered and trusting", scores: { "Mary": 3, "Ruth": 2, "Anna": 2, "Elizabeth": 1, "Sarah": 1 } },
+      { text: "Disciplined and consistent", scores: { "Daniel": 3, "Paul": 2, "Timothy": 2, "Ezekiel": 1, "Aaron": 1 } },
+      { text: "Patient and hopeful", scores: { "Anna": 3, "Miriam": 2, "Elizabeth": 2, "Joseph": 1, "Naomi": 1 } }
+    ]
+  },
+  {
+    q: "When someone wrongs or betrays you, how do you usually respond?",
+    a: [
+      { text: "Choose to forgive and trust God", scores: { "Joseph": 3, "David": 2, "Bathsheba": 2, "Peter": 1, "John": 1 } },
+      { text: "Respond with wisdom and grace", scores: { "Abigail": 3, "Solomon": 2, "Boaz": 2, "Priscilla": 1, "Lydia": 1 } },
+      { text: "Turn the pain into purpose", scores: { "Paul": 3, "Joseph": 1, "Mary Magdalene": 2, "Job": 2, "Ezekiel": 1 } },
+      { text: "Bless them despite the pain", scores: { "David": 2, "Mary": 3, "Barnabas": 2, "John": 1, "Joseph": 1 } }
+    ]
+  },
+  {
+    q: "What legacy do you feel called to leave behind?",
+    a: [
+      { text: "Generational faith and blessing", scores: { "Abraham": 3, "Sarah": 2, "Isaac": 2, "Ruth": 1, "Joseph": 1 } },
+      { text: "Loyalty, devotion and faithfulness", scores: { "Ruth": 3, "Boaz": 2, "Mary": 2, "Rebekah": 1, "Elizabeth": 1 } },
+      { text: "Courage to stand for truth", scores: { "Deborah": 3, "Elijah": 2, "Esther": 2, "Daniel": 1, "James": 1 } },
+      { text: "Teaching and discipling others", scores: { "Priscilla": 3, "Paul": 2, "Barnabas": 2, "Timothy": 1, "Philip": 1 } }
+    ]
+  },
+  {
+    q: "How do you usually handle long seasons of waiting?",
+    a: [
+      { text: "Trust God’s timing completely", scores: { "Sarah": 3, "Abraham": 2, "Anna": 2, "Joseph": 1, "Elizabeth": 1 } },
+      { text: "Keep serving faithfully while waiting", scores: { "Anna": 3, "Joseph": 2, "Martha": 2, "Miriam": 1, "Aaron": 1 } },
+      { text: "Hold onto the promise with hope", scores: { "Joseph": 2, "David": 3, "Hannah": 2, "Rachel": 1, "Naomi": 1 } },
+      { text: "Sometimes try to make things happen", scores: { "Jacob": 3, "Rebekah": 2, "Rachel": 2, "Jonah": 1, "Delilah": 1 } }
+    ]
+  },
+  {
+    q: "Your natural style of serving and helping others is...",
+    a: [
+      { text: "Practical, hands-on and diligent", scores: { "Martha": 3, "Boaz": 2, "Nehemiah": 2, "Aaron": 1, "Philip": 1 } },
+      { text: "Generous and redemptive", scores: { "Boaz": 3, "Lydia": 2, "Joseph": 2, "Abigail": 1, "Ruth": 1 } },
+      { text: "Bringing people to Jesus", scores: { "Andrew": 3, "Philip": 2, "Matthew": 2, "Barnabas": 1, "Peter": 1 } },
+      { text: "Hospitality and opening your home", scores: { "Lydia": 3, "Martha": 2, "Priscilla": 2, "Mary": 1, "Elizabeth": 1 } }
+    ]
+  },
+  {
+    q: "When you make a serious mistake, what is your usual response?",
+    a: [
+      { text: "Repent deeply and grow from it", scores: { "David": 3, "Peter": 2, "Paul": 2, "Mary Magdalene": 1, "Jonah": 1 } },
+      { text: "Learn from it and help others avoid it", scores: { "Paul": 3, "Joseph": 2, "Solomon": 2, "Priscilla": 1, "Timothy": 1 } },
+      { text: "Hide in shame for a while", scores: { "Peter": 2, "Jonah": 3, "Jacob": 2, "Eve": 1, "Samson": 1 } },
+      { text: "Initially resist but eventually yield", scores: { "Jonah": 2, "Moses": 3, "Samson": 2, "Delilah": 2, "Jacob": 1 } }
+    ]
+  }
+];
+// ==================== JESUS SECRET PATH (FULLY PRESERVED) ====================
+let jesusSequence = {};
+let userChoices = [];
+let cheatActivated = false;
+function generateJesusSequence() {
+  jesusSequence = {};
+  userChoices = [];
+  let availableQuestions = Array.from({length: 10}, (_, i) => i);
+  let selectedQuestions = [];
+  for (let i = 0; i < 5; i++) {
+    const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+    selectedQuestions.push(availableQuestions[randomIndex]);
+    availableQuestions.splice(randomIndex, 1);
+  }
+  selectedQuestions.forEach(qIndex => {
+    jesusSequence[qIndex] = Math.floor(Math.random() * 4);
+  });
+  console.log("%c[Jesus Path] Secret sequence generated:", "color:#facc15", jesusSequence);
+}
+function checkJesusPath() {
+  if (Object.keys(jesusSequence).length === 0) return false;
+  let matches = 0;
+  for (let qIndex in jesusSequence) {
+    if (userChoices[parseInt(qIndex)] === jesusSequence[qIndex]) {
+      matches++;
+    }
+  }
+  return matches === 5;
+}
+// ==================== QUIZ LOGIC (FULLY PRESERVED) ====================
+let answers = [];
+let currentQuestion = 0;
+function updateProgress() {
+  const percent = Math.round(((currentQuestion) / questions.length) * 100);
+  document.getElementById('progress-bar').style.width = `${percent}%`;
+  document.getElementById('progress-percent').textContent = `${percent}%`;
+  document.getElementById('current-q').textContent = currentQuestion + 1;
+}
+function loadQuestion() {
+  const container = document.getElementById('question-container');
+  container.innerHTML = '';
+  const q = questions[currentQuestion];
+  let html = `<div><h3 class="text-2xl md:text-3xl font-semibold text-white mb-8 leading-tight">${currentQuestion + 1}. ${q.q}</h3><div class="grid grid-cols-1 gap-3">`;
+  q.a.forEach((opt, index) => {
+    html += `<button onclick="selectAnswer(${index}, this)" class="option w-full text-left bg-white/5 hover:bg-white/10 p-5 rounded-2xl cursor-pointer text-lg text-white/90 border border-white/10">${opt.text}</button>`;
+  });
+  html += `</div></div>`;
+  container.innerHTML = html;
+  updateProgress();
+}
+function selectAnswer(optionIndex, element) {
+  const selectedOption = questions[currentQuestion].a[optionIndex];
+  answers.push(selectedOption.scores);
+  userChoices[currentQuestion] = optionIndex;
+  const buttons = element.parentElement.children;
+  for (let btn of buttons) {
+    btn.style.pointerEvents = 'none';
+    if (btn === element) {
+      btn.style.borderColor = '#d4af37';
+      btn.style.background = 'rgba(212, 175, 55, 0.15)';
+    } else {
+      btn.style.opacity = '0.4';
+    }
+  }
+  setTimeout(() => {
+    if (currentQuestion < questions.length - 1) {
+      currentQuestion++;
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }, 280);
+}
+function showResult() {
+  document.getElementById('quiz-screen').classList.add('hidden');
+  if (checkJesusPath()) {
+    showJesusResult();
+    return;
+  }
+  const resultScreen = document.getElementById('result-screen');
+  resultScreen.classList.remove('hidden');
+  const totalScores = {};
+  Object.keys(characters).forEach(char => totalScores[char] = 0);
+  answers.forEach(optionScores => {
+    for (let [char, points] of Object.entries(optionScores)) {
+      if (totalScores[char] !== undefined) totalScores[char] += points;
+    }
+  });
+  let sorted = Object.entries(totalScores)
+    .filter(([char, score]) => score > 0)
+    .sort((a, b) => b[1] !== a[1] ? b[1] - a[1] : Math.random() - 0.5);
+  if (sorted.length === 0) sorted = [["David", 5]];
+  const winner = sorted[0][0];
+  const maxScore = sorted[0][1];
+  const matchPercent = Math.min(100, Math.round((maxScore / 14) * 100));
+  document.getElementById('result-name').textContent = winner;
+  document.getElementById('result-desc').textContent = characters[winner].desc;
+  document.getElementById('result-image').src = characters[winner].img;
+  document.getElementById('match-strength').innerHTML = `${matchPercent}<span class="text-3xl align-super">%</span>`;
+  let topHTML = '';
+  sorted.slice(0, 5).forEach(([char, score]) => {
+    const percent = Math.min(100, Math.round((score / 14) * 100));
+    topHTML += `<div class="flex justify-between items-center bg-white/5 px-5 py-3 rounded-2xl"><span class="font-semibold text-white">${char}</span><span class="font-bold text-amber-400">${percent}%</span></div>`;
+  });
+  document.getElementById('top-matches').innerHTML = topHTML;
+}
+function showJesusResult() {
+  document.getElementById('result-screen').classList.add('hidden');
+  const jesusScreen = document.getElementById('jesus-result-screen');
+  jesusScreen.classList.remove('hidden');
+}
+function enableCheatCode() {
+  let typed = '';
+  document.addEventListener('keydown', function(e) {
+    typed += e.key.toUpperCase();
+    if (typed.length > 7) typed = typed.slice(-7);
+    if (typed === 'JESAAAS') {
+      cheatActivated = true;
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      showJesusResult();
+      typed = '';
+    }
+  });
+  console.log('%c[Cheat] JESAAAS cheat enabled', 'color: #facc15');
+}
+function restartQuiz() {
+  answers = [];
+  userChoices = [];
+  currentQuestion = 0;
+  document.getElementById('result-screen').classList.add('hidden');
+  document.getElementById('jesus-result-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  generateJesusSequence();
+  loadQuestion();
+}
+function copyResult(btn) {
+  const name = document.getElementById('result-name').textContent;
+  const percent = document.getElementById('match-strength').textContent;
+  navigator.clipboard.writeText(`I am most like ${name} (${percent} match) — Take the quiz at Zion Prayer House!`).then(() => {
+    const original = btn.innerHTML;
+    btn.innerHTML = 'Copied!';
+    setTimeout(() => btn.innerHTML = original, 1500);
+  });
+}
+function startQuiz() {
+  generateJesusSequence();
+  loadQuestion();
+  enableCheatCode();
+}
+window.onload = function() {
+  console.log("%c[Verification] Starting final checks...", "color:#666");
+  if (Object.keys(characters).length !== 50) {
+    console.error("FAIL: Character count is not 50");
+  }
+  if (questions.length !== 10) {
+    console.error("FAIL: Questions length changed");
+  }
+  startQuiz();
+};
+</script>
+</body>
+</html>
